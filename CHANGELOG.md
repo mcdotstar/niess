@@ -10,6 +10,16 @@ is listed below with what replaces it.
 <!-- --8<-- [start:releases] -->
 ## Unreleased
 
+**`detector_tank_angle` is zero with BIFROST's tank perpendicular to the beam**, as in
+ECDC's `bifrost-nexus-config` from 0.4.1. It was zero with the centre channel along the
+beam, so an angle from before this release is 90 degrees more than the same position now:
+subtract 90 from a4 in existing scans and scripts.
+
+- `Mount` takes `zero`, a fixed turn between the knob's frame and the contents, emitted as
+  a frame of its own: an `Arm` in McStas, a fixed `<name>_zero` transformation after the
+  positioner in NeXus. BIFROST's tank has `zero=(0, 90, 0)`, so its contents now hang off
+  `tank_zero` rather than `tank_mounting`.
+- The sample focusing targets add the tank's zero, `niess.bifrost.samples.TANK_ZERO`.
 - ECDC's BIFROST bindings are refreshed to `bifrost-nexus-config` 0.4.3. The
   normalization monitor (`cbm4`) is now bound to a da00 histogram rather than ev44
   events, which is what niess's simulated monitor already publishes.

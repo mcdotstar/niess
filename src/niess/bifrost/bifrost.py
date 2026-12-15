@@ -3,6 +3,7 @@ from ..instrument import Instrument, Mount, Motor, InstrumentParameter
 from .primary import Primary
 from .tank import Tank
 from .goniometer import Goniometer
+from .samples import TANK_ZERO
 from ..utilities import calibration
 from ..components.component import Component
 from scipp import vector
@@ -21,7 +22,9 @@ def instrument(params: dict):
     `detector_tank_angle` (a4).
 
     The two angles take ECDC's names, which are what the real instrument's file uses.
-    They are in degrees, which is what ESS publishes them in.
+    They are in degrees, which is what ESS publishes them in, and zero where ECDC's are:
+    `detector_tank_angle` reads zero with the tank perpendicular to the beam, its centre
+    channel at +x, which is ninety degrees from the tank's own coordinates.
     """
     renamed = sorted(set(params) & set(_RENAMED))
     if renamed:
@@ -61,7 +64,8 @@ def instrument(params: dict):
             Mount(name='sample', rotation=(0, a3, 0), relative_to=origin,
                   content=Goniometer(sample=sample, lower=lower, upper=upper),
                   split_before=True),
-            Mount(name='tank', rotation=(0, a4, 0), relative_to=origin, content=tank),
+            Mount(name='tank', rotation=(0, a4, 0), zero=(0, TANK_ZERO, 0),
+                  relative_to=origin, content=tank),
         ), motors=(a3, lower, upper, a4), parameters=())
 
 

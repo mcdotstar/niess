@@ -17,9 +17,9 @@ only decide where the statistics go.
 
 The targets are fixed in the lab, while the sample hangs from the frame that
 ``sample_rotation`` (a3) turns, so they are written as ``detector_tank_angle -
-sample_rotation`` (a4 - a3) in the components themselves. Not in INITIALIZE: restage gives
-both halves of a split instrument the whole INITIALIZE, and a3 there would make every a3
-point a primary simulation of its own.
+sample_rotation`` (a4 - a3) plus the tank's zero, `TANK_ZERO`, in the components
+themselves. Not in INITIALIZE: restage gives both halves of a split instrument the whole
+INITIALIZE, and a3 there would make every a3 point a primary simulation of its own.
 
 Data files: a `pathlib.Path` is a file of your own and is written as its absolute path,
 so it does not depend on the directory the simulation runs in; a sample script can say
@@ -41,6 +41,9 @@ from ..components import Opaque, Section
 #: The motors the sample and the tank turn by, as `niess.bifrost.bifrost.instrument` names them
 SAMPLE_ROTATION = 'sample_rotation'
 TANK_ANGLE = 'detector_tank_angle'
+#: Where the tank's own coordinates sit when `TANK_ANGLE` reads zero, in degrees: ECDC
+#: zeroes the tank perpendicular to the beam, a quarter turn from its centre channel
+TANK_ZERO = 90.0
 
 
 def datafile(path: Path | str) -> str:
@@ -121,10 +124,12 @@ class Target(msgspec.Struct, frozen=True):
         return 2 * radians(self.width) * sin(radians(self.height) / 2)
 
     def mccode(self) -> dict:
-        # The tank turns about the lab by a4 and this frame by a3; see the module docstring.
+        # The tank turns about the lab by a4 from its zero and this frame by a3; see the
+        # module docstring.
         # ponytail: ignores the goniometer tilts, so a tilted sample's focus misses the
         # 3-degree-high tank once a tilt nears that; rotate the target by them if it matters.
-        offset = f' + {self.angle!r}' if self.angle else ''
+        turn = self.angle + TANK_ZERO
+        offset = f' + {turn!r}' if turn else ''
         angle = f'DEG2RAD * ({TANK_ANGLE} - {SAMPLE_ROTATION}{offset})'
         return {'focus_aw': self.width, 'focus_ah': self.height,
                 'target_x': f'sin({angle})', 'target_y': 0.0, 'target_z': f'cos({angle})'}

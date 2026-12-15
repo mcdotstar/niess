@@ -175,3 +175,12 @@ def test_bifrost_efu_groups_follow_the_efu():
     for c, channel in enumerate(tank.channels):
         for a, arm in enumerate(channel.pairs):
             assert by_group[efu_group(c, a)] == arm.efu_calibration().limits()
+
+
+def test_the_tank_angle_reads_zero_across_the_beam():
+    """ECDC's zero: `detector_tank_angle` is zero with the centre channel perpendicular to
+    the beam, a fixed `tank_zero` turn inside the one the angle drives."""
+    from niess.bifrost import BIFROST
+    tank = next(mount for mount in BIFROST.parts if mount.name == 'tank')
+    assert [frame.name for frame in tank.frames()] == ['tank_mounting', 'tank_zero']
+    assert tank.zero == (0, 90.0, 0)

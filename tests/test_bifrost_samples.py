@@ -30,9 +30,9 @@ def test_a_focusing_process_aims_at_both_targets_and_a_powder_at_neither():
     assert by_name['vanadium_monitor'].when == 'sample_switch == 1 && detector_switch == 1'
     assert 'focus_aw' not in by_name['powder'].mccode_parameters
     monitor = by_name['vanadium_monitor'].mccode_parameters
-    assert monitor['target_x'] == 'sin(DEG2RAD * (detector_tank_angle - sample_rotation + 59.0))'
+    assert monitor['target_x'] == 'sin(DEG2RAD * (detector_tank_angle - sample_rotation + 149.0))'
     analyzers = by_name['vanadium_analyzers'].mccode_parameters
-    assert analyzers['target_z'] == 'cos(DEG2RAD * (detector_tank_angle - sample_rotation))'
+    assert analyzers['target_z'] == 'cos(DEG2RAD * (detector_tank_angle - sample_rotation + 90.0))'
     # every scatterer stamps the time the readout measures from
     assert all(c.extend == 'event_time_zero = t;' for c in s.scatterers)
 
