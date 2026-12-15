@@ -8,7 +8,7 @@ minor bump rather than a patch; the old names still work for now, and everything
 is listed below with what replaces it.
 
 <!-- --8<-- [start:releases] -->
-## Unreleased
+## 0.19.0
 
 **`detector_tank_angle` is zero with BIFROST's tank perpendicular to the beam**, as in
 ECDC's `bifrost-nexus-config` from 0.4.1. It was zero with the centre channel along the
@@ -27,6 +27,10 @@ subtract 90 from a4 in existing scans and scripts.
   events (psc, normalization, elastic) and `dimensionless` for the integrating ones
   (overlap, bandwidth), however the simulation reads them out. `CbmChannel` takes it as
   `unit`; unset, it follows `type`.
+
+Files and instruments written by niess 0.18.0 or earlier are on the old zero: their
+`detector_tank_angle` log is 90 degrees more than the same position now, and their tank
+hangs off `tank_mounting` with no `tank_zero`.
 
 ## 0.18.0
 
