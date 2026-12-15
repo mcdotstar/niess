@@ -429,7 +429,7 @@ psc_monitor.data:
       data_type: uint32
       axes: [frame_time]
       shape: [744]
-      unit: dimensionless
+      unit: counts
   constants:
     - name: frame_time
       data_type: int32
@@ -886,10 +886,27 @@ attenuator_3.status:
   value_units: ''
   source_type: forwarder
 normalization_monitor.data:
-  schema: ev44
+  schema: da00
   source: cbm4
   topic: bifrost_beam_monitor
   source_type: efu
+  attributes:
+    - name: axes
+      data: [frame_time]
+    - name: title
+      data: BIFROST Beam Monitor 4
+  variables:
+    - name: signal
+      data_type: uint32
+      axes: [frame_time]
+      shape: [744]
+      unit: counts
+  constants:
+    - name: frame_time
+      data_type: int32
+      axes: [frame_time]
+      shape: [745]
+      unit: ns
 elastic_monitor.data:
   schema: ev44
   source: cbm5

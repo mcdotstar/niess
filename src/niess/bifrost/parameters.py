@@ -70,17 +70,20 @@ def cbm_channels(event_monitors: bool = False):
     EVENT_0D. Every channel is histogrammed over 14 pulses either way.
     """
     from ..cbm import CbmChannel
-    counted = 'EVENT_0D' if event_monitors else 'IBM'
-    readouts = (
-        ('psc_monitor', counted),
+    # what each real monitor is, as ECDC's EFU configuration and bindings have it
+    real = (
+        ('psc_monitor', 'EVENT_0D'),
         ('overlap_monitor', 'IBM'),
         ('bandwidth_monitor', 'IBM'),
-        ('normalization_monitor', counted),
-        ('elastic_monitor', counted),
+        ('normalization_monitor', 'EVENT_0D'),
+        ('elastic_monitor', 'EVENT_0D'),
     )
-    return {name: CbmChannel(fen=fen, type=kind, source=f'cbm{fen + 1}',
-                             title=f'BIFROST Beam Monitor {fen + 1}')
-            for fen, (name, kind) in enumerate(readouts)}
+    # the signal unit is the real monitor's, whatever the simulation reads it out as
+    return {name: CbmChannel(fen=fen, type=kind if event_monitors else 'IBM',
+                             source=f'cbm{fen + 1}',
+                             title=f'BIFROST Beam Monitor {fen + 1}',
+                             unit='dimensionless' if kind == 'IBM' else 'counts')
+            for fen, (name, kind) in enumerate(real)}
 
 
 def monitor_efficiencies():
