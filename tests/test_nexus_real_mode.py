@@ -184,7 +184,7 @@ def test_declaring_pv_roots_does_not_change_the_mccode():
 # threads through it: the positioner's `value` carries the transformation attributes,
 # and whatever hangs off the frame names that `value`.
 
-def turned(pv_root=None, name='a4'):
+def turned(pv_root=None, name='a4', zero=None):
     """One component on a mounting turned by a motor."""
     from niess.components import Section
     from niess.components.component import Component
@@ -200,7 +200,7 @@ def turned(pv_root=None, name='a4'):
         _flat: bool = True
 
     return Instrument(name='turned', parts=(
-        Mount(name='tank', rotation=(0, motor, 0), content=Held(thing=thing)),))
+        Mount(name='tank', rotation=(0, motor, 0), zero=zero, content=Held(thing=thing)),))
 
 
 def test_a_motorised_frame_is_a_positioner_beside_it():
@@ -236,6 +236,22 @@ def test_the_chain_threads_through_the_positioner():
     translation = find_child(rotation, 'translation')
     assert get_attribute(translation, 'depends_on') == \
         '/entry/instrument/a4/value'
+
+
+def test_a_zero_is_a_fixed_rotation_after_the_positioner():
+    """ECDC's shape for BIFROST's tank: `tank_angle` from the positioner, then `tank_zero`."""
+    group = instrument_group(to_nexus_structure(turned('BF:Rot-01', zero=(0, 90, 0)),
+                                                streams=REAL))
+    zero = find_child(find_child(group, 'tank_zero'), 'transformations')
+    rotation = find_child(zero, 'rotation_y')
+    assert value(find_child(group, 'tank_zero'), 'depends_on') == \
+        '/entry/instrument/tank_zero/transformations/rotation_y'
+    assert rotation['config']['values'] == 90.0
+    assert get_attribute(rotation, 'depends_on') == '/entry/instrument/a4/value'
+    translation = find_child(find_child(find_child(group, 'thing'), 'transformations'),
+                             'translation')
+    assert get_attribute(translation, 'depends_on') == \
+        '/entry/instrument/tank_zero/transformations/rotation_y'
 
 
 def test_a_simulated_frame_is_the_same_shape():

@@ -111,6 +111,19 @@ class Mount(msgspec.Struct):
     is ``tank/channels[2]/pairs[0]/analyzer/blades[3]`` rather than starting at
     ``channels[2]``.
 
+    ``zero`` is a fixed turn between the knob's frame and the contents, in the same
+    degrees and order: where the contents sit when every knob in ``rotation`` reads zero.
+    ECDC puts BIFROST's tank a quarter turn from where its own coordinates have it, so
+    ``detector_tank_angle`` reads zero with the tank perpendicular to the beam::
+
+        Mount(name='tank', content=tank, relative_to='sample_origin',
+              rotation=(0, a4, 0), zero=(0, 90, 0))
+
+    It is a frame of its own, ``<name>_zero``, rather than an offset folded into the
+    knob, because that is how the file says it -- a ``tank_zero`` transformation after
+    the positioner's -- and a knob whose reading is not the angle it turns by is the
+    kind of thing nobody can find later.
+
     ``split_before`` says a simulation may be split into two stages just before this
     piece, and McStas gets an ``Arm`` there named ``split_before_<name>`` for restage's
     ``--split-at``. It is the author's statement, because nothing else can make it: the
@@ -160,6 +173,16 @@ class Mount(msgspec.Struct):
                      owner_key=None
                      )
 
+    def frames(self) -> tuple:
+        """The frames this mounting implies, outermost first: the turned one, then the
+        fixed ``zero``. The contents hang off the last."""
+        found = [] if self.frame() is None else [self.frame()]
+        if self.zero is not None and any(self.zero):
+            from .components.frame import Frame
+            found.append(Frame(name=f'{self.name}_zero', rotation=tuple(self.zero),
+                               extra={'frame': 'zero'}, owner_key=None))
+        return tuple(found)
+
     def collapses(self) -> bool:
         """Whether the turn can be written onto the contents instead of an Arm of its own.
 
@@ -175,7 +198,7 @@ class Mount(msgspec.Struct):
         frame has to exist for them to hang off.
         """
         content = self.content
-        if self.frame() is None:
+        if self.frame() is None or len(self.frames()) > 1:
             return False
         children = getattr(content, '__niess_children__', None)
         if children is None or children():
@@ -193,6 +216,7 @@ class Mount(msgspec.Struct):
     relative_to: Optional[str] = None
     rotation: Optional[tuple[float|int|Motor, float|int|Motor, float|int|Motor]] = None
     split_before: bool = False
+    zero: Optional[tuple[float|int, float|int, float|int]] = None
 
 
 class Instrument(Base):
@@ -237,27 +261,25 @@ class Instrument(Base):
         """
         found = []
         for mount in self.parts:
-            frame = mount.frame()
-            if frame is not None:
-                found.append((frame.name, frame))
+            found.extend((frame.name, frame) for frame in mount.frames())
             found.append((mount.name, mount.content))
         return tuple(found)
 
     def __niess_child_frame__(self, visit, label: str, default):
         """Each piece hangs where its Mount says, not where the one before it did.
 
-        A turned mounting puts its frame in between: the frame hangs where the mounting
-        says, and the contents hang off the frame.
+        A turned mounting puts its frames in between: the first hangs where the mounting
+        says, each other off the one before, and the contents off the last.
         """
         mount = self._mount_for(label)
         if mount is None:
             return default
-        if label != mount.name:                       # this is the mounting's own frame
+        names = [frame.name for frame in mount.frames()] + [mount.name]
+        index = names.index(label)
+        if index == 0:
             return mount.relative_to or default
-        frame = mount.frame()
-        if frame is None:
-            return mount.relative_to or default
-        return f'{visit.id}/{frame.name}' if visit.id else frame.name
+        before = names[index - 1]
+        return f'{visit.id}/{before}' if visit.id else before
 
     def __mccode_enter__(self, visit):
         """The pieces, each preceded by its split point if its Mount asks for one.
@@ -297,10 +319,7 @@ class Instrument(Base):
     def _mount_for(self, label: str):
         """The Mount a child label belongs to -- the part itself, or its frame."""
         for mount in self.parts:
-            if label == mount.name:
-                return mount
-            frame = mount.frame()
-            if frame is not None and label == frame.name:
+            if label == mount.name or label in {f.name for f in mount.frames()}:
                 return mount
         return None
 
@@ -339,6 +358,8 @@ class Instrument(Base):
         if not mount.is_turned():
             return where
         angles = ', '.join(_angle_text(a) for a in mount.rotation)
+        if mount.zero is not None and any(mount.zero):
+            angles += ' + (' + ', '.join(_angle_text(a) for a in mount.zero) + ')'
         return f'{where} turned ({angles})'.strip()
 
     def _annotate(self, label: str, _child) -> str:

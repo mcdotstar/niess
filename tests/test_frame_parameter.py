@@ -173,6 +173,27 @@ def test_the_collapsed_form_resolves_to_the_same_placement():
     assert resolved(with_arm) == resolved(collapsed)
 
 
+def test_a_zero_is_a_fixed_frame_inside_the_turned_one():
+    """ECDC's `tank_zero`: the knob reads zero a quarter turn from the contents' own axes."""
+    from niess.mccode import to_mccode
+    from niess.teaching import Primary
+    a3 = InstrumentParameter.parse('a3/"deg" = 0')
+    instrument = Instrument(name='t', origin='sample_origin', parameters=(a3,), parts=(
+        Mount(name='primary', content=Primary.from_calibration()),
+        Mount(name='table', content=_at(1.0), relative_to='sample_origin',
+              rotation=(0, a3, 0), zero=(0, 90, 0))))
+    emitted = to_mccode(instrument)
+    text = str(emitted)
+    assert 'ROTATED (0, a3, 0) RELATIVE sample_origin' in text
+    assert 'COMPONENT table_zero = Arm() AT (0, 0, 0) RELATIVE table_mounting ' \
+           'ROTATED (0, 90, 0) RELATIVE table_mounting' in text
+    assert 'RELATIVE table_zero' in text
+    # a thing along the contents' own z sits across the beam when the knob reads zero
+    placed = emitted.resolve_orientations()
+    assert str(placed['sample_origin'].position().x) == '0'
+    assert str(placed['thing'].position().x) == 'cos(0.017453292519943295*a3)'
+
+
 def test_an_unturned_mounting_contributes_no_frame_at_all():
     a3 = InstrumentParameter.parse('a3/"deg" = 0')
     text = _emit(Mount(name='sample', content=_at(0.0), relative_to='sample_origin'),

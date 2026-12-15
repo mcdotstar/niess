@@ -239,6 +239,17 @@ well: `tank_mounting_detector_tank_angle`.
 Writing a separate transformation that copied the positioner would be two names for one
 number, and the copy is the one every reader would end up trusting.
 
+A mounting with a `zero` adds a fixed frame after the positioner. BIFROST's tank has
+one, as ECDC's file does, so that `detector_tank_angle` reads zero with the tank
+perpendicular to the beam:
+
+```text
+  tank_zero               NXcomponent
+    transformations/rotation_y = 90   @depends_on="/entry/instrument/detector_tank_angle/value"
+```
+
+Everything in the tank hangs off `tank_zero`.
+
 ## Streams from a facility bindings file
 
 ECDC keeps, per instrument, a `bindings.yaml` that says which Kafka topic and source
