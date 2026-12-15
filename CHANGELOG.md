@@ -8,6 +8,16 @@ minor bump rather than a patch; the old names still work for now, and everything
 is listed below with what replaces it.
 
 <!-- --8<-- [start:releases] -->
+## Unreleased
+
+- ECDC's BIFROST bindings are refreshed to `bifrost-nexus-config` 0.4.3. The
+  normalization monitor (`cbm4`) is now bound to a da00 histogram rather than ev44
+  events, which is what niess's simulated monitor already publishes.
+- A da00 monitor's `signal` unit is ECDC's: `counts` for the monitors that really count
+  events (psc, normalization, elastic) and `dimensionless` for the integrating ones
+  (overlap, bandwidth), however the simulation reads them out. `CbmChannel` takes it as
+  `unit`; unset, it follows `type`.
+
 ## 0.18.0
 
 **BIFROST's simulated beam monitors are all integrating (IBM) monitors.** The psc,

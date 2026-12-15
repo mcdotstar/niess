@@ -8,7 +8,7 @@ source fill each log.
 | | |
 |---|---|
 | repository | `git@gitlab.esss.lu.se:ecdc/ess-nexus-configs/bifrost-nexus-config.git` |
-| commit | `cf47ad58e54cc95efdd55f1096639535f0260860`, tag `0.3.2` (2026-10-19) |
+| commit | `fea493c2e92dd80a39276ccab5f59ec9c26e0f44`, tag `0.4.3` (2026-12-02) |
 
 ECDC controls what the real file contains, so niess adopts their names rather than
 mapping its own names onto theirs. Do not edit `bindings.yaml` here: a change belongs

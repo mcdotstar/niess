@@ -59,6 +59,10 @@ class CbmChannel(msgspec.Struct, kw_only=True, frozen=True):
     height: int | None = None
     #: What the NeXus file calls the stream, e.g. 'BIFROST Beam Monitor 1'
     title: str | None = None
+    #: da00: the ``signal`` unit. ECDC gives the real monitor's, which a simulation that
+    #: reads an event-counting monitor out as IBM must keep: ``counts`` or ``dimensionless``.
+    #: Unset, it follows ``type``.
+    unit: str | None = None
 
     def __post_init__(self):
         if self.schema == 'da00' and self.type == 'EVENT_2D':
@@ -90,6 +94,12 @@ class CbmChannel(msgspec.Struct, kw_only=True, frozen=True):
         width = self.max_tof_bin // self.bin_count
         return [i * width for i in range(self.bin_count + 1)]
 
+    def signal_unit(self) -> str:
+        """The da00 ``signal`` unit: ``unit`` if given, else what ``type`` measures."""
+        if self.unit is not None:
+            return self.unit
+        return 'dimensionless' if self.type == 'IBM' else 'counts'
+
     def stream(self, topic: str) -> dict:
         """The stream selection for what the EFU publishes, as a NeXus file reads it.
 
@@ -109,7 +119,7 @@ class CbmChannel(msgspec.Struct, kw_only=True, frozen=True):
                 'attributes': attributes,
                 'variables': [{'name': 'signal', 'data_type': 'uint32',
                                'axes': ['frame_time'], 'shape': [self.bin_count],
-                               'unit': 'dimensionless'}],
+                               'unit': self.signal_unit()}],
                 'constants': [{'name': 'frame_time', 'data_type': 'int32',
                                'axes': ['frame_time'], 'shape': [self.bin_count + 1],
                                'unit': 'ns', 'data': self.frame_time_edges()}],

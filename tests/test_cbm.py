@@ -222,7 +222,7 @@ def test_efu_monitors_publish_what_the_efu_does(instrument):
         assert streams[name]['source'] == f'cbm{fen + 1}'
         assert streams[name]['topic'] == 'bifrost_beam_monitor'
     # where ECDC histograms a monitor, the file says exactly what ECDC's does
-    for name in MONITORS[:3]:
+    for name in MONITORS[:4]:
         bound = bindings()[f'{name}.data']
         for key in ('variables', 'attributes'):
             assert streams[name][key] == bound.extra[key]
