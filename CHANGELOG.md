@@ -8,6 +8,12 @@ minor bump rather than a patch; the old names still work for now, and everything
 is listed below with what replaces it.
 
 <!-- --8<-- [start:releases] -->
+## Unreleased
+
+Each release also has BIFROST as `bifrost-citool-<tag>.zip`: the same model in the
+[standard layout](https://mccode.org/mcstas-ess-instr-citool/layout.html) of the ESS
+instrument repositories (dmsc-instrumentmodels), with a `%Test` line.
+
 ## 0.19.0
 
 **`detector_tank_angle` is zero with BIFROST's tank perpendicular to the beam**, as in
