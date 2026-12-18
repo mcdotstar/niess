@@ -8,6 +8,14 @@ minor bump rather than a patch; the old names still work for now, and everything
 is listed below with what replaces it.
 
 <!-- --8<-- [start:releases] -->
+## Unreleased
+
+**The BIFROST bundle attached to each release has a new layout**, the
+[standard one](https://mccode.org/mcstas-ess-instr-citool/layout.html) of the ESS instrument
+repositories (dmsc-instrumentmodels). `bifrost.instr` is now `instr/BIFROST_main.instr`, with
+a `%Test` line; run it from `instr/`. The bundle needs McStas 3.10.5 or newer, and no longer
+holds `NXdisk_chopper.comp`, which McStas ships.
+
 ## 0.19.0
 
 **`detector_tank_angle` is zero with BIFROST's tank perpendicular to the beam**, as in
