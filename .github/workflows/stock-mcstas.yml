@@ -62,9 +62,18 @@ jobs:
         run: |
           mkdir check && unzip -q "bifrost-mcstas-$TAG.zip" -d check
           cd check/bifrost && mcrun -c -y -n 1000 -d run bifrost.instr
-      - name: Attach the bundle to the release
+      # the same model in the layout of the ESS instrument repositories
+      - name: Export, check and test BIFROST for dmsc-instrumentmodels
+        run: |
+          pip install git+https://github.com/mccode-dev/mcstas-ess-instr-citool.git
+          .github/bifrost-citool.sh BIFROST
+          mcstas-ess-instr-citool -a check BIFROST
+          mctest --strict --noplots --local "$PWD/BIFROST" --testdir "$(mktemp -d)"
+      - name: Attach the bundles to the release
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" "bifrost-mcstas-$TAG.zip"
+        run: |
+          zip -qr "bifrost-citool-$TAG.zip" BIFROST
+          gh release upload "$TAG" "bifrost-mcstas-$TAG.zip" "bifrost-citool-$TAG.zip"
